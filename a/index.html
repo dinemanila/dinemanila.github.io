@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>DineManila</title><style>
+body{margin:0;background:#FAF6EE;color:#16213A;font-family:-apple-system,Arial,sans-serif;line-height:1.45}
+.top{background:#16213A;color:#FAF6EE;padding:14px 18px;font-weight:700;letter-spacing:.3px}.top span{color:#F5A21F}
+main{max-width:560px;margin:0 auto;padding:18px}
+h1{font-size:28px;margin:6px 0 14px}
+.card{background:#fff;border:1px solid #e6dfcf;border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.card small{color:#6b6f7a}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px}
+.Approved{background:#dff3e8;color:#17653f}.Skipped{background:#eee;color:#444}.Sent,.New{background:#fff1d6;color:#8a5a00}.Ready,.Posted{background:#e3e9f7;color:#1d3a7a}.Expired,.Lapsed,.Missing{background:#f6e0e0;color:#8a2b2b}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 18px;margin:8px 8px 0 0;cursor:pointer}
+.ok{background:#1f7a4d;color:#fff}.no{background:#e9e9e9;color:#333}.ln{background:none;color:#1a5fb4;padding:10px 0}
+.msg{color:#6b6f7a;font-size:14px}
+</style></head><body><div class="top">Dine<span>Manila</span></div><main><h1 id="h">Working...</h1><div id="c"></div><p class="msg" id="m"></p></main><script>
+(function(){
+var EXEC="https://script.google.com/macros/s/AKfycbxPnzTwHBaapWeE1Qcc0es3053xJrVAL-cMuJPs5dNfGdorK_rCJv_Ih1Byown1K64ybg/exec",q=new URLSearchParams(location.search),A=q.get('a')||'list',D=q.get('d')||'';
+var H=document.getElementById('h'),C=document.getElementById('c'),M=document.getElementById('m');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function call(a,d,cb){fetch(EXEC+'?fmt=json&a='+encodeURIComponent(a)+'&d='+encodeURIComponent(d),{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(cb).catch(function(){H.textContent='Could not reach DineManila';M.textContent='Check your connection and tap the link again.'})}
+function card(it){var b='',i=esc(it.id);if(it.status==='Approved'||it.status==='Skipped')b='<button class="ln" data-a="undo" data-id="'+i+'">Undo</button>';else if(it.status==='New'||it.status==='Sent')b='<button class="ok" data-a="approve" data-id="'+i+'">Approve</button><button class="no" data-a="skip" data-id="'+i+'">Skip</button>';
+return '<div class="card" id="k'+i+'"><b>'+esc(it.restaurant)+'</b><span class="badge '+esc(it.status)+'">'+esc(it.status)+'</span><br>'+esc(it.offer)+'<br><small>'+esc(it.meta)+'</small>'+(it.note?'<br><small>'+esc(it.note)+'</small>':'')+'<div>'+b+'</div></div>'}
+function show(r){if(!r||!r.ok){H.textContent='Something went wrong';M.textContent=(r&&r.msg)||'Try the link again.';return}H.textContent=r.title;M.textContent=r.msg||'';C.innerHTML=r.items.map(card).join('')}
+C.addEventListener('click',function(e){var t=e.target;if(!t.dataset||!t.dataset.a)return;t.disabled=true;var id=t.dataset.id;call(t.dataset.a,id,function(r){if(r&&r.ok&&r.items.length){var el=document.getElementById('k'+id);if(el)el.outerHTML=card(r.items[0]);H.textContent=r.title}else show(r)})});
+call(A,D,show);
+})();
+</script></body></html>
