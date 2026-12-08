@@ -80,7 +80,7 @@ function draw(){
   ds.forEach(function(d){var e=document.createElement('div');e.className='d'+(d.partner?' partner':'');e.id='d'+d.id;
    e.innerHTML='<div class="i">'+(ICONS[d.icon]||ICONS.plate)+'</div><div class="t"><div class="n"></div><div class="c"></div></div><div class="r"><div class="h"></div><div class="e"></div></div><div class="more"></div>';
    var nm=e.querySelector('.n');nm.textContent=d.name;if(d.partner){var tg=document.createElement('span');tg.className='tag';tg.textContent=(DATA.flagLabel||'Featured').toUpperCase();nm.appendChild(tg)}
-   e.querySelector('.c').textContent=d.item+' · '+d.cond;e.querySelector('.h').textContent=d.hero;
+   e.querySelector('.c').textContent=[d.item,d.cond].filter(function(x){return x}).join(' · ');e.querySelector('.h').textContent=d.hero;
    e.querySelector('.e').innerHTML=E(d.end)+(d.days_left?' · <b>'+E(d.days_left)+'</b>':'');
    var mo=e.querySelector('.more'),h='';
    if(d.partner&&d.photo)h+='<img class="ph" src="'+E(d.photo)+'" alt="">';
