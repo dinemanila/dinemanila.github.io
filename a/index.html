@@ -20,6 +20,6 @@ function card(it){var b='',i=esc(it.id);if(it.status==='Approved'||it.status==='
 return '<div class="card" id="k'+i+'"><b>'+esc(it.restaurant)+'</b><span class="badge '+esc(it.status)+'">'+esc(it.status)+'</span><br>'+esc(it.offer)+'<br><small>'+esc(it.meta)+'</small>'+(it.note?'<br><small>'+esc(it.note)+'</small>':'')+'<div>'+b+'</div></div>'}
 function show(r){if(!r||!r.ok){H.textContent='Something went wrong';M.textContent=(r&&r.msg)||'Try the link again.';return}H.textContent=r.title;M.textContent=r.msg||'';C.innerHTML=r.items.map(card).join('')}
 C.addEventListener('click',function(e){var t=e.target;if(!t.dataset||!t.dataset.a)return;t.disabled=true;var id=t.dataset.id;call(t.dataset.a,id,function(r){if(r&&r.ok&&r.items.length){var el=document.getElementById('k'+id);if(el)el.outerHTML=card(r.items[0]);H.textContent=r.title}else show(r)})});
-call(A,D,show);
+if(q.get('page')){fetch(EXEC+'?fmt=json&'+q.toString(),{credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok){H.textContent='Something went wrong';M.textContent=(r&&r.msg)||'Try the link again.';return}H.style.display='none';var f=document.createElement('iframe');f.setAttribute('sandbox','allow-forms allow-scripts allow-popups');f.style.cssText='width:100%;border:0;min-height:70vh;background:#fff;border-radius:10px';f.srcdoc=r.html;C.appendChild(f)}).catch(function(){H.textContent='Could not reach DineManila';M.textContent='Check your connection and tap the link again.'})}else call(A,D,show);
 })();
 </script></body></html>
