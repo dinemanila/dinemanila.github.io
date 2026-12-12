@@ -32,6 +32,7 @@ h1{font-size:30px;line-height:1.12;margin:18px 0 6px;font-weight:700}
 .more img.ph{width:100%;border-radius:14px;margin:4px 0 10px;display:block}
 .d.partner{background:#E8B04B10;border-top-color:#E8B04B66;margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:14px}
 .tag{display:inline-block;font-size:10.5px;letter-spacing:1.5px;font-weight:800;color:#1C2433;background:#E8B04B;border-radius:20px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.cf{display:inline-block;font-size:11px;font-weight:700;color:#E8B04B;border:1px solid #E8B04B88;border-radius:20px;padding:1px 8px;margin-top:5px}
 .chev{flex:none;color:#E8B04B;font-size:18px;margin-left:-2px;transition:transform .2s}
 .d.open .chev{transform:rotate(90deg)}
 .empty{color:#B9C0CC;padding:30px 0;text-align:center}
@@ -52,7 +53,7 @@ h1{font-size:30px;line-height:1.12;margin:18px 0 6px;font-weight:700}
 <div class="sub">Only deals valid right now. Tap any deal to see terms, hours and directions.</div>
 <a class="viber" href="#" id="vb">Get these free on Viber</a>
 <div class="shw"><button type="button" class="shl">Share today's list</button><div id="shbox" class="fb"></div></div><div class="chips" id="chips"></div><div id="slots"></div>
-<div class="foot"><div style="margin-bottom:8px"><a style="color:#E8B04B" href="../">DineManila home</a> &middot; <a style="color:#E8B04B" href="../privacy.html">Privacy</a></div>Always check the restaurant for the latest terms. DineManila is not affiliated with the restaurants listed.</div>
+<div class="foot"><div style="margin-bottom:8px"><a style="color:#E8B04B" href="../">DineManila home</a> &middot; <a style="color:#E8B04B" href="../privacy.html">Privacy</a></div><div style="margin-bottom:8px">Own a restaurant? <a style="color:#E8B04B" href="../promo/?s=today">Send us your promo, free</a></div>Always check the restaurant for the latest terms. DineManila is not affiliated with the restaurants listed.</div>
 </div>
 <script>
 var ICONS={
@@ -79,11 +80,11 @@ function draw(){
   var sec=document.createElement('div');sec.className='slot';sec.innerHTML='<h2></h2>';sec.firstChild.textContent=s.name;
   ds.forEach(function(d){var e=document.createElement('div');e.className='d'+(d.partner?' partner':'');e.id='d'+d.id;
    e.innerHTML='<div class="i">'+(ICONS[d.icon]||ICONS.plate)+'</div><div class="t"><div class="n"></div><div class="c"></div></div><div class="r"><div class="h"></div><div class="e"></div></div><div class="more"></div>';
-   var nm=e.querySelector('.n');nm.textContent=d.name;if(d.partner){var tg=document.createElement('span');tg.className='tag';tg.textContent=(DATA.flagLabel||'Featured').toUpperCase();nm.appendChild(tg)}
+   var nm=e.querySelector('.n');nm.textContent=d.name;if(d.partner){var tg=document.createElement('span');tg.className='tag';tg.textContent=(DATA.flagLabel||'Featured').toUpperCase();nm.appendChild(tg)}if(d.confirmed){var cf=document.createElement("div");cf.className="cf";cf.textContent="✓ Confirmed by the restaurant";e.querySelector(".t").insertBefore(cf,e.querySelector(".c"))}
    e.querySelector('.c').textContent=[d.item,d.cond].filter(function(x){return x}).join(' · ');e.querySelector('.h').textContent=d.hero;
    e.querySelector('.e').innerHTML=E(d.end)+(d.days_left?' · <b>'+E(d.days_left)+'</b>':'');
    var mo=e.querySelector('.more'),h='';
-   if(d.partner&&d.photo)h+='<img class="ph" src="'+E(d.photo)+'" alt="">';
+   if((d.partner||d.confirmed)&&d.photo)h+='<img class="ph" loading="lazy" src="'+E(d.photo)+'" alt="">';
    h+='<div class="terms"><b>Terms.</b> '+E(d.terms||'Check the restaurant for details.')+'</div>';
    if(d.hours)h+='<div><b>Hours.</b> '+E(d.hours)+'</div>';
    if(d.partner&&d.redeem)h+='<div class="redeem"><b>To redeem.</b> '+E(d.redeem)+'</div>';
