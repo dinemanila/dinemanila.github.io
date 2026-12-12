@@ -67,7 +67,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid #F5A21F;outline-offset
 <label class="chk"><input type="checkbox" id="on"> No end date yet (ongoing)</label>
 <div class="lb">Conditions <small>(tick any that apply)</small></div>
 <div class="chips" id="conds"><label><input type="checkbox" value="Dine-in only"><span>Dine-in only</span></label><label><input type="checkbox" value="Card required"><span>Card required</span></label><label><input type="checkbox" value="Minimum spend"><span>Minimum spend</span></label></div>
+<div id="cardw" class="hide" style="margin-top:10px"><label for="cn" style="margin-top:0">Which card?</label><input type="text" id="cn" maxlength="80" placeholder="e.g. BDO credit card, store loyalty card"></div>
+<div id="msw" class="hide" style="margin-top:10px"><label for="ms" style="margin-top:0">Minimum spend <small>(PHP)</small></label><input type="number" id="ms" inputmode="decimal" min="1" step="any" placeholder="e.g. 500"></div>
 <input type="text" id="ct" maxlength="300" placeholder="Anything else customers should know" style="margin-top:10px">
+<div class="hint">Dine-in only means no takeout or delivery.</div>
 
 <h2>Show it off <small style="text-transform:none;letter-spacing:0;color:#B9C0CC;font-weight:400">(optional)</small></h2>
 <label for="l">Link to your Facebook or Instagram post about the deal</label><input type="url" id="l" maxlength="300" inputmode="url" placeholder="https://">
@@ -112,6 +115,8 @@ $("b").addEventListener("change",function(){$("bo").className=this.value==="Othe
 /* days */
 [].slice.call(document.querySelectorAll("input[name=dm]")).forEach(function(r){r.addEventListener("change",function(){$("days").className="chips"+(document.querySelector("input[name=dm]:checked").value==="pick"?"":" hide")})});
 $("days").style.marginTop="10px";
+/* conditions that need a detail */
+$("conds").addEventListener("change",function(){var v=checked("conds");$("cardw").className=v.indexOf("Card required")>-1?"":"hide";$("msw").className=v.indexOf("Minimum spend")>-1?"":"hide"});
 /* ongoing */
 $("on").addEventListener("change",function(){$("ed").disabled=this.checked;if(this.checked)$("ed").value=""});
 /* photos: shrink on the phone */
@@ -137,6 +142,9 @@ if(dm==="pick"&&!days.length)return fail("Pick at least one day.",$("days"));
 if(!sd)return fail("Please add the start date.",$("sd"));
 if(!on&&!ed)return fail("Add an end date, or tick “No end date yet”.",$("ed"));
 if(ed&&ed<sd)return fail("The end date is before the start date.",$("ed"));
+var conds=checked("conds"),cn=$("cn").value.trim(),ms=$("ms").value.trim();
+if(conds.indexOf("Card required")>-1&&!cn)return fail("Which card is needed? Add the card name, or untick Card required.",$("cn"));
+if(conds.indexOf("Minimum spend")>-1&&!(+ms>0))return fail("How much is the minimum spend? Add the amount, or untick Minimum spend.",$("ms"));
 if(!n)return fail("Please add your name.",$("n"));
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k))return fail("That email does not look right.",$("k"));
 if(mb.replace(/\D/g,"").length<7)return fail("Please add a mobile or Viber number.",$("mb"));
@@ -144,11 +152,11 @@ if(!$("cs").checked)return fail("Please tick the box to confirm you can share th
 if(busy>0)return fail("Photos are still loading. Try again in a moment.");
 if(Date.now()-t0<MINMS)return fail("Please check the details once more, then tap Send.");
 if(sentToday()>=PERDAY)return fail("You have sent a few promos today already. Please try again tomorrow.");
-var conds=checked("conds"),ct=$("ct").value.trim(),condText=conds.concat(ct?[ct]:[]).join("; "),
+var ct=$("ct").value.trim(),condText=conds.map(function(x){return x==="Card required"?"Card required: "+cn:x==="Minimum spend"?"Minimum spend PHP "+ms:x}).concat(ct?[ct]:[]).join("; "),
 branch=b==="Other"?"Other: "+bo:b,
 until=on?"Ongoing":ed,
 payload={t:"promo",v:2,sid:sid,s:SRC,web:$("web").value,dv:dev(),el:Date.now()-t0,
-r:r,b:branch,d:d,rp:rp,dp:dp,pc:pc,m:meals,dy:dm==="all"?"all":days,sd:sd,ed:on?"":ed,on:on?1:0,cc:conds,ct:ct,
+r:r,b:branch,d:d,rp:rp,dp:dp,pc:pc,m:meals,dy:dm==="all"?"all":days,sd:sd,ed:on?"":ed,on:on?1:0,cc:conds,cn:cn,ms:ms,ct:ct,
 n:n,em:k,mb:mb,ro:$("ro").value,l:$("l").value.trim(),fe:$("fe").checked?1:0,cs:1,p:photos.slice(),
 u:(sd?"From "+sd+" ":"")+(until?"until "+until:""),c:condText+(days.length?(condText?"; ":"")+days.join(", ")+" only":""),k:k+" / "+mb};
 $("go").disabled=true;$("go").textContent="Sending...";
