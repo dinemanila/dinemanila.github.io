@@ -164,5 +164,13 @@ u:(sd?"From "+sd+" ":"")+(until?"until "+until:""),c:condText+(days.length?(cond
 $("go").disabled=true;$("go").textContent="Sending...";
 post(payload).then(function(){bump();hit("submit");$("again").textContent="Add another promo for "+r;$("main").className="hide";$("ok").className="done";try{window.scrollTo(0,0)}catch(x){}},function(){$("go").disabled=false;$("go").textContent="Send my promo";fail("We could not send that. Please check your connection and tap Send again.")})});
 $("again").addEventListener("click",function(){sid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);t0=Date.now();photos=[];draw();["d","rp","dp","pc","ed","cn","ms","ct","lf","li"].forEach(function(i){$(i).value=""});$("ed").disabled=false;$("on").checked=false;[].slice.call(document.querySelectorAll("#meals input,#days input,#conds input")).forEach(function(x){x.checked=false});document.querySelector("input[name=dm][value=all]").checked=true;$("days").className="chips hide";$("cardw").className="hide";$("msw").className="hide";$("sd").value=today();clr();$("go").disabled=false;$("go").textContent="Send my promo";$("ok").className="done hide";$("main").className="";try{$("d").scrollIntoView({block:"center"})}catch(x){}});
+/* pre-fill from a "Send another promo" link (?r=...) */
+(function(){var t="";try{t=new URLSearchParams(location.search).get("r")||""}catch(x){}if(!/^[A-Za-z0-9.]{8,60}$/.test(t))return;
+fetch(EXEC+"?page=pf&r="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;
+function set(i,v){if(v&&$(i)&&!$(i).value)$(i).value=v}set("r",j.r);
+var b=String(j.b||""),bs=[].slice.call($("b").options).map(function(x){return x.value});
+if(b.indexOf("Other:")===0){$("b").value="Other";$("bo").value=b.slice(6).trim();$("bo").className=""}else if(bs.indexOf(b)>-1)$("b").value=b;
+set("n",j.n);set("k",j.em);set("mb",j.mb);var rs=[].slice.call($("ro").options).map(function(x){return x.value});if(j.ro&&rs.indexOf(j.ro)>-1)$("ro").value=j.ro;
+}).catch(function(){})})();
 document.addEventListener("input",clr);
 </script></body></html>
