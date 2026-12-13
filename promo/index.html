@@ -53,9 +53,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid #F5A21F;outline-offset
 
 <h2>The deal</h2>
 <label for="d">What do customers get?</label><textarea id="d" maxlength="600" required placeholder="In your words. For example: Any pasta and iced tea for PHP 299, weekdays."></textarea>
-<div class="two"><div><label for="rp">Regular price <small>(PHP)</small></label><input type="number" id="rp" inputmode="decimal" min="0" step="any" placeholder="e.g. 420"></div>
-<div><label for="dp">Deal price <small>(PHP)</small></label><input type="number" id="dp" inputmode="decimal" min="0" step="any" placeholder="e.g. 299"></div></div>
-<label for="pc">Or percent off <small>(if there is no fixed price)</small></label><input type="number" id="pc" inputmode="numeric" min="1" max="99" step="1" placeholder="e.g. 20">
+<div class="two"><div><label for="rp">Regular price <small>(PHP, optional)</small></label><input type="number" id="rp" inputmode="decimal" min="0" step="any" placeholder="e.g. 420"></div>
+<div><label for="dp">Deal price <small>(PHP, optional)</small></label><input type="number" id="dp" inputmode="decimal" min="0" step="any" placeholder="e.g. 299"></div></div>
+<label for="pc">Or percent off <small>(optional)</small></label><input type="number" id="pc" inputmode="numeric" min="1" max="99" step="1" placeholder="e.g. 20">
 <div class="lb">Which mealtimes?</div>
 <div class="chips" id="meals"><label><input type="checkbox" value="Lunch"><span>Lunch</span></label><label><input type="checkbox" value="Merienda"><span>Merienda</span></label><label><input type="checkbox" value="Dinner"><span>Dinner</span></label></div>
 <div class="hint">Tick any. Lunch is 10:30, Merienda 3:00, Dinner 4:30.</div>
@@ -95,7 +95,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #F5A21F;outline-offset
 <button class="btn" id="go" type="submit">Send my promo</button>
 </form></div>
 
-<div id="ok" class="done hide"><h1>Thanks, we got it.</h1><p class="sub" style="font-size:15.5px;margin-top:6px">We&rsquo;ll email you once we&rsquo;ve checked it. Each promo is checked on its own.</p><p class="sub" style="font-size:15.5px;margin-top:10px">Got another deal, say a different one for merienda? Add it now. Your restaurant and contact details are already filled in.</p><button class="btn" id="again" type="button">Add another promo</button></div>
+<div id="ok" class="done hide"><h1>Thanks, we got it.</h1><p class="sub" style="font-size:15.5px;margin-top:6px">We&rsquo;ll email you once we&rsquo;ve checked it. Each promo is checked on its own.</p><p class="sub" style="font-size:15.5px;margin-top:10px">Got another deal, say a different one for merienda? Add it now. Your restaurant and contact details are already filled in.</p><button class="btn" id="again" type="button">Add another promo</button><button class="btn" id="fin" type="button" style="margin-top:10px;background:transparent;border:1px solid currentColor;color:inherit">Done</button></div>
 <p class="foot"><a href="../privacy.html">Privacy &amp; Terms</a></p>
 </div>
 <script>
@@ -137,7 +137,7 @@ if(!r)return fail("Please add your restaurant name.",$("r"));
 if(!b)return fail("Please choose a branch.",$("b"));
 if(b==="Other"&&!bo)return fail("Please tell us which branch or address.",$("bo"));
 if(!d)return fail("Please describe the deal.",$("d"));
-if(!dp&&!pc)return fail("Add the deal price, or the percent off.",dp?$("pc"):$("dp"));
+
 if(rp&&dp&&+dp>=+rp)return fail("The deal price should be lower than the regular price.",$("dp"));
 if(!meals.length)return fail("Tick at least one mealtime.",$("meals"));
 if(dm==="pick"&&!days.length)return fail("Pick at least one day.",$("days"));
@@ -163,6 +163,7 @@ n:n,em:k,mb:mb,ro:$("ro").value,l:fixu($("lf").value)||fixu($("li").value),lf:fi
 u:(sd?"From "+sd+" ":"")+(until?"until "+until:""),c:condText+(days.length?(condText?"; ":"")+days.join(", ")+" only":""),k:k+" / "+mb};
 $("go").disabled=true;$("go").textContent="Sending...";
 post(payload).then(function(){bump();hit("submit");$("again").textContent="Add another promo for "+r;$("main").className="hide";$("ok").className="done";try{window.scrollTo(0,0)}catch(x){}},function(){$("go").disabled=false;$("go").textContent="Send my promo";fail("We could not send that. Please check your connection and tap Send again.")})});
+$("fin").addEventListener("click",function(){$("ok").innerHTML="<h1>All set.</h1><p class=\"sub\" style=\"font-size:15.5px;margin-top:6px\">We&rsquo;ll email you once we&rsquo;ve checked it. You can close this page now.</p>";try{window.scrollTo(0,0)}catch(x){}});
 $("again").addEventListener("click",function(){sid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);t0=Date.now();photos=[];draw();["d","rp","dp","pc","ed","cn","ms","ct","lf","li"].forEach(function(i){$(i).value=""});$("ed").disabled=false;$("on").checked=false;[].slice.call(document.querySelectorAll("#meals input,#days input,#conds input")).forEach(function(x){x.checked=false});document.querySelector("input[name=dm][value=all]").checked=true;$("days").className="chips hide";$("cardw").className="hide";$("msw").className="hide";$("sd").value=today();clr();$("go").disabled=false;$("go").textContent="Send my promo";$("ok").className="done hide";$("main").className="";try{$("d").scrollIntoView({block:"center"})}catch(x){}});
 /* pre-fill from a "Send another promo" link (?r=...) */
 (function(){var t="";try{t=new URLSearchParams(location.search).get("r")||""}catch(x){}if(!/^[A-Za-z0-9.]{8,60}$/.test(t))return;
